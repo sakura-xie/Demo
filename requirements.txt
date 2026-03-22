@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+jinja2
+python-multipart
+sqlalchemy
+passlib[bcrypt]
+bcrypt<4
+itsdangerous
+pydantic
+pydantic-settings
+cryptography
+# 对象存储（按需使用，可通过 storage_backend 切换）
+minio
+oss2
+boto3

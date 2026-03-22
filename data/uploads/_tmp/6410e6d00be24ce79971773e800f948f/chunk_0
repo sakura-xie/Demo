@@ -1,0 +1,41 @@
+cd 目标靶场
+systemctl start docker
+systemctl stop firewalld.service //临时关闭防火墙
+docker compose up 
+docker ps
+docker compose down
+
+docker run -d -p 8081:80 -v /var/run/docker.sock:/var/run/docker.sock -e VUL_IP=8.130.129.187 8a99241c264f
+
+启动：docker start my_samba_dc；关闭：docker stop my_samba_dc
+查询所有容器状态：docker ps -a
+查询所有网络：docker network ls
+
+
+
+java -jar webgoat.jar --server.port=8080 --webwolf.host=127.0.0.1 --webwolf.port=9090
+
+
+复现需要进入相应目录-->systemctl start docker.service-->拉取环境 docker-compose up -d-->
+
+
+systemctl start docker
+ 
+systemctl stop firewalld.service
+ 
+docker compose up -d
+
+cd Server
+sudo ./teamserver 8.130.129.187 456789
+
+conda info --envs
+
+conda activate
+
+
+source myenv/bin/activate
+
+deactive
+
+
+

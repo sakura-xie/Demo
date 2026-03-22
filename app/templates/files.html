@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="row space-between">
+    <h1>文件管理</h1>
+    <div class="muted">仅你可见：你的文件列表</div>
+  </div>
+
+  <div class="card">
+    <h2>上传文件</h2>
+    <form id="uploadForm" method="post" action="/files/upload" enctype="multipart/form-data">
+      <input type="file" name="f" id="uploadFile" required />
+      <label>备注（可选）</label>
+      <input name="note" placeholder="例如：实验报告v1" />
+      <div class="row gap" style="align-items: center; margin-top: 0.5rem; flex-wrap: wrap;">
+        <button class="btn" type="submit" id="uploadBtn">上传</button>
+        <span id="uploadStatus" class="muted" style="display: none;"></span>
+        <progress id="uploadProgress" max="100" value="0" class="upload-progress" style="display: none;"></progress>
+      </div>
+    </form>
+    <script>
+(function() {
+  var form = document.getElementById('uploadForm');
+  var fileInput = document.getElementById('uploadFile');
+  var uploadBtn = document.getElementById('uploadBtn');
+  var statusEl = document.getElementById('uploadStatus');
+  var progressEl = document.getElementById('uploadProgress');
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    var file = fileInput.files[0];
+    if (!file) return;
+    var formData = new FormData(form);
+    uploadBtn.disabled = true;
+    statusEl.style.display = 'inline';
+    progressEl.style.display = 'inline-block';
+    progressEl.value = 0;
+    statusEl.textContent = '上传中 0%';
+
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', form.action);
+    xhr.withCredentials = true;
+
+    xhr.upload.addEventListener('progress', function(ev) {
+      if (ev.lengthComputable && ev.total > 0) {
+        var pct = Math.round((ev.loaded / ev.total) * 100);
+        progressEl.value = pct;
+        statusEl.textContent = '上传中 ' + pct + '%';
+      } else {
+        statusEl.textContent = '已上传 ' + (ev.loaded > 0 ? formatBytes(ev.loaded) : '…');
+      }
+    });
+
+    xhr.addEventListener('load', function() {
+      if (xhr.status >= 200 && xhr.status < 400) {
+        progressEl.value = 100;
+        statusEl.textContent = '上传成功，跳转中…';
+        window.location.href = '/files';
+      } else {
+        statusEl.textContent = '上传失败：' + (xhr.statusText || xhr.status);
+        uploadBtn.disabled = false;
+      }
+    });
+    xhr.addEventListener('error', function() {
+      statusEl.textContent = '上传失败，请重试';
+      uploadBtn.disabled = false;
+    });
+    xhr.addEventListener('abort', function() {
+      statusEl.textContent = '已取消';
+      uploadBtn.disabled = false;
+    });
+    xhr.send(formData);
+  });
+
+  function formatBytes(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+})();
+    </script>
+  </div>
+
+  <div class="card">
+    <h2>大文件上传（断点续传）</h2>
+    <p class="muted">大文件将分片上传，中断后可重新选择同一文件继续上传。</p>
+    <label>选择文件</label>
+    <input type="file" id="resumableFile" />
+    <label>备注（可选）</label>
+    <input type="text" id="resumableNote" placeholder="例如：实验报告v1" />
+    <div class="row gap" style="align-items: center; margin-top: 0.5rem; flex-wrap: wrap;">
+      <button type="button" class="btn" id="resumableStart">开始上传</button>
+      <span id="resumableStatus" class="muted"></span>
+      <progress id="resumableProgress" max="100" value="0" class="upload-progress" style="display: none;"></progress>
+    </div>
+    <script>
+(function() {
+  var CHUNK_SIZE = 2 * 1024 * 1024; // 2MB
+  var fileInput = document.getElementById('resumableFile');
+  var noteInput = document.getElementById('resumableNote');
+  var startBtn = document.getElementById('resumableStart');
+  var statusEl = document.getElementById('resumableStatus');
+  var progressEl = document.getElementById('resumableProgress');
+
+  function csrfToken() {
+    var c = document.cookie.match(/csrftoken=([^;]+)/);
+    return c ? c[1] : '';
+  }
+
+  function getCookie(name) {
+    var m = document.cookie.match(new RegExp(name + '=([^;]+)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  function storageKey(file) {
+    return 'resumable_' + file.name + '_' + file.size;
+  }
+
+  startBtn.addEventListener('click', function() {
+    var file = fileInput.files[0];
+    if (!file) {
+      statusEl.textContent = '请先选择文件';
+      return;
+    }
+    startBtn.disabled = true;
+    progressEl.style.display = 'inline-block';
+    progressEl.value = 0;
+    statusEl.textContent = '检查是否可续传…';
+
+    var totalSize = file.size;
+    var totalChunks = Math.ceil(totalSize / CHUNK_SIZE);
+
+    // 尝试使用上次未完成的上传会话（断点续传）
+    var savedUploadId = null;
+    try { savedUploadId = localStorage.getItem(storageKey(file)); } catch (e) {}
+    function ensureUploadId() {
+      if (savedUploadId) {
+        return fetch('/files/upload/status?upload_id=' + encodeURIComponent(savedUploadId), { credentials: 'same-origin' })
+          .then(function(r) { return r.json(); })
+          .then(function(st) {
+            if (!st.error && st.uploaded_chunks && st.total_chunks === totalChunks) {
+              statusEl.textContent = '续传：已传 ' + st.uploaded_chunks.length + '/' + totalChunks + ' 片';
+              return { uploadId: savedUploadId, uploaded: st.uploaded_chunks };
+            }
+            savedUploadId = null;
+            return doInit();
+          })
+          .catch(function() { savedUploadId = null; return doInit(); });
+      }
+      return doInit();
+    }
+    function doInit() {
+      statusEl.textContent = '初始化…';
+      var initForm = new FormData();
+      initForm.append('filename', file.name);
+      initForm.append('total_size', String(totalSize));
+      initForm.append('chunk_size', String(CHUNK_SIZE));
+      initForm.append('content_type', file.type || 'application/octet-stream');
+      return fetch('/files/upload/init', { method: 'POST', body: initForm, credentials: 'same-origin' })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.error) throw new Error(data.error);
+          try { localStorage.setItem(storageKey(file), data.upload_id); } catch (e) {}
+          return { uploadId: data.upload_id, uploaded: [] };
+        });
+    }
+
+    ensureUploadId()
+      .then(function(ctx) {
+        var uploadId = ctx.uploadId;
+        var uploadedSet = new Set((ctx.uploaded || []).map(Number));
+        try { localStorage.setItem(storageKey(file), uploadId); } catch (e) {}
+        var toUpload = [];
+        for (var i = 0; i < totalChunks; i++) {
+          if (!uploadedSet.has(i)) toUpload.push(i);
+        }
+        if (toUpload.length === 0) {
+          statusEl.textContent = '分片已完整，正在合并…';
+          return completeUpload(uploadId);
+        }
+        statusEl.textContent = '上传分片 0/' + toUpload.length + '…';
+        var done = 0;
+        function uploadNext() {
+          if (done >= toUpload.length) {
+            statusEl.textContent = '分片已完整，正在合并…';
+            return completeUpload(uploadId);
+          }
+          var idx = toUpload[done];
+          var start = idx * CHUNK_SIZE;
+          var end = Math.min(start + CHUNK_SIZE, totalSize);
+          var blob = file.slice(start, end);
+          progressEl.value = Math.round((done / toUpload.length) * 100);
+          statusEl.textContent = '上传分片 ' + (done + 1) + '/' + toUpload.length + '…';
+          fetch('/files/upload/chunk?upload_id=' + encodeURIComponent(uploadId) + '&chunk_index=' + idx, {
+            method: 'POST',
+            body: blob,
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/octet-stream' }
+          })
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+              if (res.error) throw new Error(res.error);
+              done++;
+              return uploadNext();
+            });
+        }
+        return uploadNext();
+      })
+      .then(function() {
+        progressEl.value = 100;
+        statusEl.textContent = '上传成功，跳转中…';
+        try { localStorage.removeItem(storageKey(file)); } catch (e) {}
+        setTimeout(function() { window.location.href = '/files'; }, 500);
+      })
+      .catch(function(err) {
+        statusEl.textContent = '失败：' + (err.message || err);
+        startBtn.disabled = false;
+      });
+  });
+
+  function completeUpload(uploadId) {
+    var form = new FormData();
+    form.append('upload_id', uploadId);
+    form.append('note', noteInput.value || '');
+    return fetch('/files/upload/complete', { method: 'POST', body: form, credentials: 'same-origin' })
+      .then(function(r) {
+        if (r.redirected) {
+          window.location.href = r.url;
+          return;
+        }
+        return r.json();
+      })
+      .then(function(data) {
+        if (data && data.redirect) window.location.href = data.redirect;
+      });
+  }
+})();
+    </script>
+  </div>
+
+  <div class="card">
+    <h2>我的文件</h2>
+    {% if files|length == 0 %}
+      <div class="muted">暂无文件</div>
+    {% else %}
+      <div class="table">
+        <div class="tr th">
+          <div>文件名</div>
+          <div>大小</div>
+          <div>SHA-256</div>
+          <div>时间</div>
+          <div>操作</div>
+        </div>
+        {% for f in files %}
+          <div class="tr">
+            <div>
+              <div class="mono">{{ f.original_name }}</div>
+              {% if f.note %}<div class="muted">{{ f.note }}</div>{% endif %}
+            </div>
+            <div class="mono">{{ (f.size_bytes/1024)|round(1) }} KB</div>
+            <div class="mono small">{{ f.sha256 }}</div>
+            <div class="mono">{{ f.created_at.strftime("%Y-%m-%d %H:%M") }}</div>
+            <div class="row gap">
+              <a class="btn btn-ghost" href="/files/{{ f.id }}/download">下载</a>
+              {% set ct = (f.content_type or '').split(';')[0].strip().lower() %}
+              {% if ct.startswith('image/') or ct == 'application/pdf' or ct == 'text/plain' %}
+              <a class="btn btn-ghost" href="/files/{{ f.id }}/preview" target="_blank" rel="noopener">预览</a>
+              {% endif %}
+              <a class="btn btn-ghost" href="/files/{{ f.id }}/share">分享</a>
+              <form method="post" action="/files/{{ f.id }}/delete" class="inline" onsubmit="return confirm('确认删除？');">
+                <button class="btn btn-danger" type="submit">删除</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+

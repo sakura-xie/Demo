@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card">
+    <h2>分享链接已生成</h2>
+    <p class="muted">请将下方链接发给对方，链接在有效期内可访问。</p>
+    <div class="row gap" style="align-items: center; flex-wrap: wrap;">
+      <input type="text" id="shareUrl" readonly value="{{ share_url }}" class="mono" style="flex:1; min-width: 200px; padding: 0.5rem;" />
+      <button type="button" class="btn" onclick="copyLink()">复制链接</button>
+    </div>
+    <div class="muted" style="margin-top: 0.5rem;">
+      有效期至：{{ expires_at.strftime("%Y-%m-%d %H:%M") }}
+      {% if requires_code %} · 需提取码{% endif %}
+    </div>
+    <p style="margin-top: 1rem;">
+      <a href="/files" class="btn btn-ghost">返回文件列表</a>
+    </p>
+  </div>
+  <script>
+    function copyLink() {
+      var el = document.getElementById('shareUrl');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).then(function() { alert('已复制到剪贴板'); });
+      } else {
+        el.select();
+        document.execCommand('copy');
+        alert('已复制到剪贴板');
+      }
+    }
+  </script>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="row space-between">
+    <h1>用户管理（管理员）</h1>
+    <div class="muted">总用户数：{{ users|length }}</div>
+  </div>
+
+  <div class="card">
+    <div class="table">
+      <div class="tr th">
+        <div>ID</div>
+        <div>用户名</div>
+        <div>角色</div>
+        <div>状态</div>
+        <div>创建时间</div>
+        <div>操作</div>
+      </div>
+      {% for u in users %}
+        <div class="tr">
+          <div class="mono">{{ u.id }}</div>
+          <div class="mono">{{ u.username }}</div>
+          <div>{{ "管理员" if u.is_admin else "普通用户" }}</div>
+          <div>
+            {% if u.is_active %}
+              <span class="pill ok">启用</span>
+            {% else %}
+              <span class="pill bad">禁用</span>
+            {% endif %}
+          </div>
+          <div class="mono">{{ u.created_at.strftime("%Y-%m-%d %H:%M") }}</div>
+          <div class="col gap">
+            <form method="post" action="/admin/users/{{ u.id }}/toggle_active" class="inline">
+              <button class="btn btn-ghost" type="submit">{{ "禁用" if u.is_active else "启用" }}</button>
+            </form>
+            <form method="post" action="/admin/users/{{ u.id }}/reset_password" class="inline">
+              <input name="new_password" placeholder="新密码(>=6)" required />
+              <button class="btn" type="submit">重置密码</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}
+

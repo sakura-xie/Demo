@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card narrow">
+    <h1>用户注册</h1>
+    <form method="post" action="/register">
+      <label>用户名（3-20）</label>
+      <input name="username" placeholder="例如：alice" required />
+      <label>密码（至少 6 位）</label>
+      <input type="password" name="password" required />
+      <label>确认密码</label>
+      <input type="password" name="password2" required />
+      <div class="row gap">
+        <button class="btn" type="submit">注册</button>
+        <a class="btn btn-ghost" href="/login">已有账号？去登录</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+

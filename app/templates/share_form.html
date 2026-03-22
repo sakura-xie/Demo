@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card">
+    <h2>创建分享链接</h2>
+    <p class="muted">文件：{{ file.original_name }}</p>
+    <form method="post" action="/files/{{ file.id }}/share">
+      <label>有效期（小时）</label>
+      <input type="number" name="expiry_hours" value="1" min="0.1" max="8760" step="0.5" required />
+      <label>提取码（可选，不填则无需提取码）</label>
+      <input type="text" name="extraction_code" placeholder="留空则无需提取码" maxlength="20" />
+      <label>最大下载次数（0 表示不限制）</label>
+      <input type="number" name="max_downloads" value="0" min="0" />
+      <div class="row gap" style="margin-top: 1rem;">
+        <button class="btn" type="submit">生成链接</button>
+        <a href="/files" class="btn btn-ghost">取消</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

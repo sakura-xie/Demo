@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}{{ title or "云计算安全文件存储系统" }}{% endblock %}</title>
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container row topbar-inner">
+        <div class="brand">
+          <a href="/">安全文件存储</a>
+        </div>
+        <nav class="nav">
+          <a href="/">首页</a>
+          <a href="/files" {% if not user %}onclick="event.preventDefault(); alert('请先登录后再访问文件管理');"{% endif %}>文件管理</a>
+          {% if user and user.is_admin %}
+          <a href="/admin/users">用户管理</a>
+          <a href="/admin/audit">审计日志</a>
+          {% endif %}
+          <a href="/help">帮助</a>
+        </nav>
+        <div class="auth">
+          {% if user %}
+            <span class="muted">你好，{{ user.username }}</span>
+            <form action="/logout" method="post" class="inline">
+              <button class="btn btn-ghost" type="submit">退出</button>
+            </form>
+          {% else %}
+            <a class="btn btn-ghost" href="/login">登录</a>
+            <a class="btn" href="/register">注册</a>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+      {% endif %}
+      {% if success %}
+        <div class="alert alert-success">{{ success }}</div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer container">
+      <span class="muted">© {{ now.year }} 云计算安全文件存储系统 · 毕业设计演示版</span>
+    </footer>
+  </body>
+</html>
+

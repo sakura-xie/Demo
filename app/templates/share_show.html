@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card">
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+    {% if requires_code %}
+      <h2>请输入提取码</h2>
+      <form method="get" action="{{ download_url }}" class="row gap" style="flex-wrap: wrap; align-items: center;">
+        <input type="text" name="extraction_code" placeholder="提取码" required autofocus />
+        <button class="btn" type="submit">确认并下载</button>
+      </form>
+      {% if is_previewable %}
+      <form method="get" action="{{ preview_url }}" class="row gap" style="flex-wrap: wrap; align-items: center; margin-top: 0.5rem;">
+        <input type="text" name="extraction_code" placeholder="提取码" required />
+        <button class="btn btn-ghost" type="submit">确认并预览</button>
+      </form>
+      {% endif %}
+    {% else %}
+      <h2>文件：{{ file_name }}</h2>
+      <p class="muted">有效期至：{{ expires_at.strftime("%Y-%m-%d %H:%M") }}</p>
+      <p class="row gap">
+        <a href="{{ download_url }}" class="btn">下载文件</a>
+        {% if is_previewable %}
+        <a href="{{ preview_url }}" class="btn btn-ghost" target="_blank" rel="noopener">预览</a>
+        {% endif %}
+      </p>
+    {% endif %}
+  </div>
+{% endblock %}

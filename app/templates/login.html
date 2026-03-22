@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="card narrow">
+    <h1>用户登录</h1>
+    <form method="post" action="/login">
+      <label>用户名</label>
+      <input name="username" placeholder="请输入用户名" required />
+      <label>密码</label>
+      <input type="password" name="password" placeholder="请输入密码" required />
+      <div class="row gap">
+        <button class="btn" type="submit">登录</button>
+        <a class="btn btn-ghost" href="/register">没有账号？去注册</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
+

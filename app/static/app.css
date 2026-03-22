@@ -1,0 +1,118 @@
+:root{
+  --bg:#0b1220;
+  --card:#101a2f;
+  --text:#e8eefc;
+  --muted:#9fb0d3;
+  --border:rgba(255,255,255,.10);
+  --primary:#4f8cff;
+  --danger:#ff4d6d;
+  --ok:#2ed477;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  background: radial-gradient(1200px 600px at 20% 0%, rgba(79,140,255,.18), transparent 60%),
+              radial-gradient(900px 500px at 90% 10%, rgba(46,212,119,.12), transparent 60%),
+              var(--bg);
+  color:var(--text);
+}
+a{color:inherit;text-decoration:none}
+.container{max-width:1100px;margin:0 auto;padding:18px}
+.main-content{ flex: 1; }
+.topbar{
+  position:sticky;top:0;backdrop-filter: blur(10px);
+  background:rgba(11,18,32,.6);
+  border-bottom:1px solid var(--border);
+  z-index:10;
+}
+.row{display:flex;align-items:center}
+.space-between{justify-content:space-between}
+.gap{gap:10px}
+.col{display:flex;flex-direction:column}
+.brand a{font-weight:700}
+.nav{display:flex;gap:14px;margin-left:18px;flex-wrap:wrap}
+.auth{margin-left:auto;display:flex;gap:10px;align-items:center}
+.muted{color:var(--muted)}
+.card{
+  background:rgba(16,26,47,.9);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+  margin:16px 0;
+  box-shadow: 0 12px 30px rgba(0,0,0,.25);
+}
+.narrow{max-width:520px}
+h1{margin:0 0 10px 0;font-size:28px}
+h2{margin:14px 0 10px 0;font-size:18px}
+label{display:block;margin-top:10px;margin-bottom:6px;color:var(--muted)}
+input, button{
+  font:inherit;
+}
+input{
+  width:100%;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.04);
+  color:var(--text);
+  outline:none;
+}
+input:focus{border-color:rgba(79,140,255,.7)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:10px 14px;
+  border-radius:10px;
+  border:1px solid rgba(79,140,255,.35);
+  background:rgba(79,140,255,.18);
+  color:var(--text);
+  cursor:pointer;
+}
+.btn:hover{background:rgba(79,140,255,.28)}
+.btn-ghost{
+  border:1px solid var(--border);
+  background:transparent;
+}
+.btn-danger{
+  border:1px solid rgba(255,77,109,.45);
+  background:rgba(255,77,109,.16);
+}
+.btn-danger:hover{background:rgba(255,77,109,.24)}
+.inline{display:inline}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width: 900px){.grid-2{grid-template-columns:1fr}}
+.home-hero .home-intro{ margin-bottom: 0; }
+.feature-list{ margin: 0; padding-left: 1.2rem; }
+.feature-list li{ margin-bottom: 0.5rem; color: var(--muted); line-height: 1.45; }
+.feature-list li:last-child{ margin-bottom: 0; }
+.table{display:flex;flex-direction:column;gap:10px}
+.tr{display:grid;grid-template-columns: 1.2fr .5fr .5fr .7fr .7fr 1fr;gap:10px;align-items:center;
+  padding:10px 10px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.03);overflow-x: auto;}
+.th{background:rgba(255,255,255,.02);color:var(--muted);font-weight:600}
+.mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}
+.small{font-size:12px;word-break:break-all}
+.pill{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:12px;border:1px solid var(--border)}
+.pill.ok{border-color:rgba(46,212,119,.5);background:rgba(46,212,119,.12)}
+.pill.bad{border-color:rgba(255,77,109,.5);background:rgba(255,77,109,.12)}
+.alert{padding:10px 12px;border-radius:12px;border:1px solid var(--border);margin:12px 0}
+.alert-error{border-color:rgba(255,77,109,.5);background:rgba(255,77,109,.12)}
+.alert-success{border-color:rgba(46,212,119,.5);background:rgba(46,212,119,.12)}
+.footer{ padding: 20px 18px; margin-top: auto; flex-shrink: 0; }
+/* 上传进度条 */
+.upload-progress{
+  width: 200px;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255,255,255,.08);
+  border: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.upload-progress::-webkit-progress-bar { background: rgba(255,255,255,.08); border-radius: 999px; }
+.upload-progress::-webkit-progress-value { background: var(--primary); border-radius: 999px; }
+.upload-progress::-moz-progress-bar { background: var(--primary); border-radius: 999px; }
+.no-wrap{white-space: nowrap;overflow: hidden;text-overflow: ellipsis;}

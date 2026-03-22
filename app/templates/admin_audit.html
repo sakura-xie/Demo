@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+  <div class="row space-between">
+    <h1>审计日志（管理员）</h1>
+    <div class="muted">最近 500 条 · 上传/下载/删除/分享下载</div>
+  </div>
+
+  <div class="card">
+    <div class="table">
+      <div class="tr th">
+        <div class="no-wrap">时间</div>
+        <div class="no-wrap">操作</div>
+        <div class="no-wrap">操作者</div>
+        <div class="no-wrap">文件</div>
+        <div class="no-wrap">文件 ID</div>
+        <div class="no-wrap">源 IP</div>
+      </div>
+      {% for log in logs %}
+        <div class="tr">
+          <div class="mono no-wrap">{{ log.created_at.strftime("%Y-%m-%d %H:%M:%S") }}</div>
+          <div class="no-wrap">
+            {% if log.action == "upload" %}<span class="pill ok">上传</span>
+            {% elif log.action == "download" %}<span class="pill">下载</span>
+            {% elif log.action == "delete" %}<span class="pill bad">删除</span>
+            {% elif log.action == "share_download" %}<span class="pill">分享下载</span>
+            {% else %}{{ log.action }}{% endif %}
+          </div>
+          <div class="mono no-wrap">{{ log.username or "—" }}</div>
+          <div class="mono no-wrap" title="{{ log.file_name }}">{{ log.file_name[:40] }}{% if log.file_name|length > 40 %}…{% endif %}</div>
+          <div class="mono no-wrap">{{ log.file_id or "—" }}</div>
+          <div class="mono no-wrap">{{ log.ip_address or "—" }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    {% if logs|length == 0 %}
+      <div class="muted" style="padding: 1rem;">暂无审计记录</div>
+    {% endif %}
+  </div>
+{% endblock %}
